@@ -1,6 +1,7 @@
 import { db } from '../../../db/index.js';
-import { appointments, appointmentStatus } from '../../../db/schema.js';
+import { appointments, patients, users, appointmentStatus } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
+import ApiError from '../../../common/utils/api-error.js';
 
 export async function createAppointment({
     patientId,
@@ -13,6 +14,32 @@ export async function createAppointment({
     tokenNo: number;
     appointmentDate: string; // YYYY-MM-DD
 }) {
+    // Validate patient exists
+    const [patient] = await db
+        .select({ id: patients.id })
+        .from(patients)
+        .where(eq(patients.id, patientId))
+        .limit(1);
+
+    if (!patient) {
+        throw ApiError.notFound(`Patient with ID ${patientId} not found`);
+    }
+
+    // Validate doctor exists and is a Doctor role
+    const [doctor] = await db
+        .select({ id: users.id, role: users.role })
+        .from(users)
+        .where(eq(users.id, doctorId))
+        .limit(1);
+
+    if (!doctor) {
+        throw ApiError.notFound(`Doctor with ID ${doctorId} not found`);
+    }
+
+    if (doctor.role !== 'Doctor') {
+        throw ApiError.badRequest(`User with ID ${doctorId} is not a doctor`);
+    }
+
     const [result] = await db.insert(appointments).values({
         patientId,
         doctorId,
