@@ -1,9 +1,53 @@
 // Shared UI widgets for a clean, consistent clinic interface.
-import 'package:clinic_app/core/constants/app_color.dart';
+// All colors are derived from the theme (context.colorScheme / context.textTheme)
+// so the UI stays consistent across mobile + desktop and light + dark mode.
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/constants/theme.dart';
+
+// ============================================================================
+// THEME COLOR HELPERS
+// ============================================================================
+
+extension ClinicColors on BuildContext {
+  /// Semantic accent colors used consistently across the app.
+  Color get teal => const Color(0xFF0F7C7B);
+  Color get amber => const Color(0xFFF59E0B);
+  Color get purple => const Color(0xFF6D28D9);
+  Color get green => const Color(0xFF2E7D32);
+  Color get red => const Color(0xFFB3261E);
+  Color get muted => const Color(0xFF6B7A8D);
+  Color get surfaceTint => const Color(0xFF9FB0C0);
+
+  Color roleColor(String role) {
+    switch (role) {
+      case 'Admin':
+        return purple;
+      case 'Doctor':
+        return teal;
+      case 'Reception':
+        return amber;
+      default:
+        return muted;
+    }
+  }
+
+  Color statusColor(String status) {
+    switch (status) {
+      case 'Waiting':
+        return amber;
+      case 'In Consultation':
+        return teal;
+      case 'Completed':
+        return green;
+      case 'Cancelled':
+        return red;
+      default:
+        return muted;
+    }
+  }
+}
 
 // ============================================================================
 // STAT CARD
@@ -37,18 +81,18 @@ class StatCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.32),
+                    color: color.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: color, size: 25),
+                  child: Icon(icon, color: color, size: 24),
                 ),
                 const Spacer(),
                 if (subtitle != null)
                   Text(
                     subtitle!,
-                    style: context.textTheme.bodyMedium!.copyWith(
-                      color: const Color(0xFF9FB0C0),
-                      fontSize: 12,
+                    style: context.textTheme.bodySmall!.copyWith(
+                      color: context.colorScheme.onSurfaceVariant,
+                      fontSize: 11,
                     ),
                   ),
               ],
@@ -58,14 +102,14 @@ class StatCard extends StatelessWidget {
               value,
               style: context.textTheme.titleLarge!.copyWith(
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1B2733),
+                color: context.colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               title,
               style: context.textTheme.bodyMedium!.copyWith(
-                color: const Color(0xFF6B7A8D),
+                color: context.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -83,22 +127,9 @@ class RoleBadge extends StatelessWidget {
   final String role;
   const RoleBadge({super.key, required this.role});
 
-  Color _color(String r) {
-    switch (r) {
-      case 'Admin':
-        return const Color(0xFF6D28D9); // purple
-      case 'Doctor':
-        return const Color(0xFF0F7C7B); // teal
-      case 'Reception':
-        return const Color(0xFFF59E0B); // amber
-      default:
-        return const Color(0xFF6B7A8D);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final c = _color(role);
+    final c = context.roleColor(role);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -128,23 +159,7 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color c;
-    switch (status) {
-      case 'Waiting':
-        c = const Color(0xFFF59E0B);
-        break;
-      case 'In Consultation':
-        c = const Color(0xFF0F7C7B);
-        break;
-      case 'Completed':
-        c = const Color(0xFF2E7D32);
-        break;
-      case 'Cancelled':
-        c = const Color(0xFFB3261E);
-        break;
-      default:
-        c = const Color(0xFF6B7A8D);
-    }
+    final c = context.statusColor(status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -183,14 +198,19 @@ class ClinicButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final button = ElevatedButton.icon(
       style: ElevatedButton.styleFrom(
-        padding: EdgeInsets.all(21)
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
       onPressed: loading ? null : onPressed,
+      icon: icon != null ? Icon(icon, size: 20) : null,
       label: loading
           ? const SizedBox(
               height: 20,
               width: 20,
-              child: CircularProgressIndicator(strokeWidth: 3),
+              child: CircularProgressIndicator(strokeWidth: 2),
             )
           : Text(text),
     );
@@ -214,6 +234,13 @@ class ClinicOutlineButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
       onPressed: onPressed,
       child: Text(text),
     );
@@ -228,13 +255,20 @@ class ClinicLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 12),
-          Text('Loading...', style: TextStyle(color: Color(0xFF6B7A8D))),
+          CircularProgressIndicator(
+            color: context.colorScheme.primary,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Loading...',
+            style: context.textTheme.bodyMedium!.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );
@@ -252,13 +286,17 @@ class ClinicError extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.error_outline, size: 64, color: Color(0xFFB3261E)),
+          Icon(
+            Icons.error_outline,
+            size: 64,
+            color: context.colorScheme.error,
+          ),
           const SizedBox(height: 16),
           Text(
             'Something went wrong',
             style: context.textTheme.titleLarge!.copyWith(
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1B2733),
+              color: context.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -266,7 +304,7 @@ class ClinicError extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: context.textTheme.bodyMedium!.copyWith(
-              color: const Color(0xFF6B7A8D),
+              color: context.colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 20),
@@ -294,13 +332,13 @@ class ClinicEmpty extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 72, color: const Color(0xFFB9C4CE)),
+          Icon(icon, size: 72, color: context.colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),
           Text(
             title,
             style: context.textTheme.titleLarge!.copyWith(
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1B2733),
+              color: context.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -308,7 +346,7 @@ class ClinicEmpty extends StatelessWidget {
             subtitle,
             textAlign: TextAlign.center,
             style: context.textTheme.bodyMedium!.copyWith(
-              color: const Color(0xFF6B7A8D),
+              color: context.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -336,27 +374,27 @@ class ClinicSearchField extends StatelessWidget {
     return TextField(
       controller: controller,
       onChanged: onChanged,
+      style: TextStyle(color: context.colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Color(0xFF9FB0C0)),
-        prefixIcon: const Icon(Icons.search, color: Color(0xFF9FB0C0)),
+        hintStyle: TextStyle(color: context.colorScheme.onSurfaceVariant),
+        prefixIcon: Icon(Icons.search, color: context.colorScheme.onSurfaceVariant),
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE3E8ED)),
+          borderSide: BorderSide(color: context.colorScheme.outlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE3E8ED)),
+          borderSide: BorderSide(color: context.colorScheme.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF0F7C7B), width: 1.5),
+          borderSide: BorderSide(color: context.colorScheme.primary, width: 1.5),
         ),
       ),
-      style: TextStyle(color: AppColor.inkBlack),
     );
   }
 }
@@ -383,7 +421,7 @@ class SectionHeader extends StatelessWidget {
                 title,
                 style: context.textTheme.titleLarge!.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1B2733),
+                  color: context.colorScheme.onSurface,
                 ),
               ),
               if (subtitle != null) ...[
@@ -391,7 +429,7 @@ class SectionHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: context.textTheme.bodyMedium!.copyWith(
-                    color: const Color(0xFF6B7A8D),
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -429,19 +467,7 @@ class ClinicListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
-      child: Column(
-        children: [
-          
-        ],
-      ),
-    );
-  }
-}
-
-
-/*
-child: Column(
-        children: [],
+      child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: leading,
         title: title,
@@ -453,7 +479,9 @@ child: Column(
           borderRadius: BorderRadius.all(Radius.circular(14)),
         ),
       ),
-*/
+    );
+  }
+}
 
 
 // ============================================================================

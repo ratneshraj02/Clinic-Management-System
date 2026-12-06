@@ -24,16 +24,23 @@ class PatientModel {
 
   factory PatientModel.fromJson(Map<String, dynamic> json) {
     return PatientModel(
-      id: (json['id'] as num).toInt(),
+      id: _toInt(json['id']),
       patientCode: json['patientCode'] as String? ?? json['patient_code'] as String? ?? '',
       fullName: json['fullName'] as String? ?? '',
-      age: (json['age'] as num).toInt(),
+      age: _toInt(json['age']),
       gender: json['gender'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
       bloodGroup: json['bloodGroup'] as String?,
       address: json['address'] as String?,
       createdAt: json['createdAt'] as String?,
     );
+  }
+
+  static int _toInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString()) ?? 0;
   }
 
   Map<String, dynamic> toJson() {

@@ -1,10 +1,10 @@
 // Role-based dashboard with live summary counts and quick action cards.
-import 'package:clinic_app/core/constants/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/theme.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../data/models/user_model.dart';
 import '../../viewmodels/appointment_viewmodel.dart';
@@ -78,10 +78,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   children: [
                     CircleAvatar(
                       radius: 26,
-                      backgroundColor: AppColor.stateIndigo.withAlpha(70),
+                      backgroundColor: context.teal.withValues(alpha: 0.15),
                       child: const Icon(
                         Icons.local_hospital,
-                        color: AppColor.trueCobalt,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -91,17 +91,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         children: [
                           Text(
                             'Welcome back, ${_displayName(user)}',
-                            style: Theme.of(context).textTheme.titleLarge!
-                                .copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColor.inkBlack,
-                                ),
+                            style: context.textTheme.titleLarge!.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: context.colorScheme.onSurface,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Here is what is happening at the clinic today.',
-                            style: Theme.of(context).textTheme.bodyMedium!
-                                .copyWith(color: const Color(0xFF6B7A8D)),
+                            style: context.textTheme.bodyMedium!.copyWith(
+                              color: context.colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
@@ -122,21 +122,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         title: 'Total Patients',
                         value: '${patients.patients.length}',
                         icon: Icons.people_outline,
-                        color: const Color(0xFF0F7C7B),
+                        color: context.teal,
                         subtitle: patients.isLoading ? 'Loading…' : null,
                       ),
                       StatCard(
                         title: "Today's Appointments",
                         value: '${appointments.queue.length}',
                         icon: Icons.calendar_today,
-                        color: const Color(0xFFF59E0B),
+                        color: context.amber,
                         subtitle: appointments.isLoading ? 'Loading…' : null,
                       ),
                       StatCard(
                         title: 'Pending Bills',
                         value: user.isAdmin ? '$pendingBills' : '—',
                         icon: Icons.receipt_outlined,
-                        color: const Color(0xFF6D28D9),
+                        color: context.purple,
                         subtitle: user.isAdmin ? null : 'Admin only',
                       ),
                     ];
@@ -181,19 +181,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           'Manage Patients',
           Icons.people,
           () => context.go(Routes.patients),
-          const Color(0xFF0F7C7B),
+          context.teal,
         ),
         _Action(
           'View Bills',
           Icons.receipt_long,
           () => context.go(Routes.bills),
-          const Color(0xFF6D28D9),
+          context.purple,
         ),
         _Action(
           'Appointment Queue',
           Icons.list_alt,
           () => context.go(Routes.queue),
-          const Color(0xFFF59E0B),
+          context.amber,
         ),
       ];
     } else if (user.isDoctor) {
@@ -202,19 +202,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           "Today's Queue",
           Icons.list_alt,
           () => context.go(Routes.queue),
-          const Color(0xFF0F7C7B),
+          context.teal,
         ),
         _Action(
           'Register Patient',
           Icons.person_add,
           () => context.go(Routes.addPatient),
-          const Color(0xFFF59E0B),
+          context.amber,
         ),
         _Action(
           'View Patients',
           Icons.people,
           () => context.go(Routes.patients),
-          const Color(0xFF6D28D9),
+          context.purple,
         ),
       ];
     } else {
@@ -223,19 +223,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           'Register Patient',
           Icons.person_add,
           () => context.go(Routes.addPatient),
-          const Color(0xFF0F7C7B),
+          context.teal,
         ),
         _Action(
           'Book Appointment',
           Icons.calendar_today,
           () => context.go(Routes.bookAppointment),
-          const Color(0xFFF59E0B),
+          context.amber,
         ),
         _Action(
           'View Queue',
           Icons.list_alt,
           () => context.go(Routes.queue),
-          const Color(0xFF6D28D9),
+          context.purple,
         ),
       ];
     }
@@ -297,9 +297,9 @@ class _ActionCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                style: context.textTheme.titleMedium!.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1B2733),
+                  color: context.colorScheme.onSurface,
                 ),
               ),
             ],

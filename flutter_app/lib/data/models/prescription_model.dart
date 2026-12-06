@@ -25,16 +25,29 @@ class PrescriptionModel {
   factory PrescriptionModel.fromJson(Map<String, dynamic> json) {
     final itemsRaw = json['items'] as List? ?? const [];
     return PrescriptionModel(
-      id: (json['id'] as num).toInt(),
-      appointmentId: (json['appointmentId'] as num).toInt(),
+      id: _toInt(json['id']),
+      appointmentId: _toInt(json['appointmentId']),
       bp: json['bp'] as String?,
-      weight: (json['weight'] as num?)?.toDouble(),
-      temp: (json['temp'] as num?)?.toDouble(),
+      weight: _toDouble(json['weight']),
+      temp: _toDouble(json['temp']),
       diagnosis: json['diagnosis'] as String? ?? '',
       followUpDate: json['followUpDate'] as String?,
       createdAt: json['createdAt'] as String?,
       items: itemsRaw.map((e) => PrescriptionItemModel.fromJson(e)).toList(),
     );
+  }
+
+  static int _toInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString()) ?? 0;
+  }
+
+  static double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString()) ?? 0.0;
   }
 }
 
@@ -57,11 +70,11 @@ class PrescriptionItemModel {
 
   factory PrescriptionItemModel.fromJson(Map<String, dynamic> json) {
     return PrescriptionItemModel(
-      id: (json['id'] as num?)?.toInt(),
-      prescriptionId: (json['prescriptionId'] as num).toInt(),
+      id: PrescriptionModel._toInt(json['id']),
+      prescriptionId: PrescriptionModel._toInt(json['prescriptionId']),
       medicineName: json['medicineName'] as String? ?? '',
       dosage: json['dosage'] as String? ?? '',
-      durationDays: (json['durationDays'] as num).toInt(),
+      durationDays: PrescriptionModel._toInt(json['durationDays']),
       notes: json['notes'] as String?,
     );
   }
@@ -144,8 +157,8 @@ class CreatePrescriptionResponse {
 
   factory CreatePrescriptionResponse.fromJson(Map<String, dynamic> json) {
     return CreatePrescriptionResponse(
-      prescriptionId: (json['prescriptionId'] as num).toInt(),
-      appointmentId: (json['appointmentId'] as num).toInt(),
+      prescriptionId: PrescriptionModel._toInt(json['prescriptionId']),
+      appointmentId: PrescriptionModel._toInt(json['appointmentId']),
       status: json['status'] as String? ?? '',
     );
   }

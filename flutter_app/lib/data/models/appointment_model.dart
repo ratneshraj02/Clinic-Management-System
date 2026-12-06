@@ -30,18 +30,25 @@ class AppointmentModel {
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) {
     return AppointmentModel(
-      id: (json['id'] as num).toInt(),
-      patientId: (json['patientId'] as num).toInt(),
-      doctorId: (json['doctorId'] as num).toInt(),
+      id: _toInt(json['id']),
+      patientId: _toInt(json['patientId']),
+      doctorId: _toInt(json['doctorId']),
       apptDate: json['apptDate'] as String? ?? '',
-      tokenNo: (json['tokenNo'] as num).toInt(),
+      tokenNo: _toInt(json['tokenNo']),
       status: json['status'] as String? ?? 'Waiting',
       patientCode: json['patientCode'] as String?,
       patientFullName: json['patientFullName'] as String?,
-      patientAge: (json['patientAge'] as num?)?.toInt(),
+      patientAge: _toInt(json['patientAge']),
       patientGender: json['patientGender'] as String?,
       patientPhone: json['patientPhone'] as String?,
     );
+  }
+
+  static int _toInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString()) ?? 0;
   }
 
   bool get isWaiting => status == 'Waiting';

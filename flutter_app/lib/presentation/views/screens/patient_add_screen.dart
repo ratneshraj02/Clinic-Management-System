@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../viewmodels/patient_viewmodel.dart';
 import '../widgets/clinic_widgets.dart';
@@ -51,15 +53,52 @@ class _PatientAddScreenState extends ConsumerState<PatientAddScreen> {
     final vm = ref.read(patientViewModelProvider.notifier);
     final ok = await vm.register(body);
     if (ok != null && mounted) {
-      context.pop(ok); // return result to previous screen
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Patient registered successfully'),
+          backgroundColor: context.teal,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      );
+      context.go(Routes.patients);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to register patient.'),
-          backgroundColor: Color(0xFFB3261E),
+        SnackBar(
+          content: const Text('Failed to register patient.'),
+          backgroundColor: context.colorScheme.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       );
     }
+  }
+
+  InputDecoration _inputDecoration(BuildContext context, {
+    required String label,
+    required IconData icon,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, color: context.colorScheme.onSurfaceVariant),
+      labelStyle: TextStyle(
+        color: context.colorScheme.onSurfaceVariant,
+      ),
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: context.colorScheme.outlineVariant),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: context.colorScheme.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: context.colorScheme.primary, width: 1.5),
+      ),
+    );
   }
 
   @override
@@ -68,7 +107,10 @@ class _PatientAddScreenState extends ConsumerState<PatientAddScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Register Patient'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go(Routes.patients),
+        ),
       ),
       body: Form(
         key: _formKey,
@@ -77,8 +119,13 @@ class _PatientAddScreenState extends ConsumerState<PatientAddScreen> {
           children: [
             TextFormField(
               controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Full Name', prefixIcon: Icon(Icons.person_outline)),
+              decoration: _inputDecoration(
+                context,
+                label: 'Full Name',
+                icon: Icons.person_outline,
+              ),
               validator: (v) => Validators.required(v, field: 'Full name'),
+              style: TextStyle(color: context.colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             Row(
@@ -87,22 +134,32 @@ class _PatientAddScreenState extends ConsumerState<PatientAddScreen> {
                   child: TextFormField(
                     controller: _ageCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Age', prefixIcon: Icon(Icons.cake_outlined)),
+                    decoration: _inputDecoration(
+                      context,
+                      label: 'Age',
+                      icon: Icons.cake_outlined,
+                    ),
                     validator: (v) {
                       final e = Validators.required(v, field: 'Age');
                       if (e != null) return e;
                       if (int.tryParse(v!.trim()) == null) return 'Enter a valid age';
                       return null;
                     },
+                    style: TextStyle(color: context.colorScheme.onSurface),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _gender,
-                    decoration: const InputDecoration(labelText: 'Gender', prefixIcon: Icon(Icons.transgender)),
+                    decoration: _inputDecoration(
+                      context,
+                      label: 'Gender',
+                      icon: Icons.transgender,
+                    ),
                     items: _genders.map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
                     onChanged: (v) => setState(() => _gender = v!),
+                    style: TextStyle(color: context.colorScheme.onSurface),
                   ),
                 ),
               ],
@@ -111,21 +168,36 @@ class _PatientAddScreenState extends ConsumerState<PatientAddScreen> {
             TextFormField(
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Phone', prefixIcon: Icon(Icons.phone_outlined)),
+              decoration: _inputDecoration(
+                context,
+                label: 'Phone',
+                icon: Icons.phone_outlined,
+              ),
               validator: (v) => Validators.phone(v),
+              style: TextStyle(color: context.colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
               initialValue: _bloodGroup,
-              decoration: const InputDecoration(labelText: 'Blood Group', prefixIcon: Icon(Icons.bloodtype)),
+              decoration: _inputDecoration(
+                context,
+                label: 'Blood Group',
+                icon: Icons.bloodtype,
+              ),
               items: _bloodGroups.map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
               onChanged: (v) => setState(() => _bloodGroup = v),
+              style: TextStyle(color: context.colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _addressCtrl,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Address', prefixIcon: Icon(Icons.location_on_outlined)),
+              decoration: _inputDecoration(
+                context,
+                label: 'Address',
+                icon: Icons.location_on_outlined,
+              ),
+              style: TextStyle(color: context.colorScheme.onSurface),
             ),
             const SizedBox(height: 24),
             ClinicButton(
@@ -137,7 +209,7 @@ class _PatientAddScreenState extends ConsumerState<PatientAddScreen> {
             const SizedBox(height: 12),
             ClinicOutlineButton(
               text: 'Cancel',
-              onPressed: () => context.pop(),
+              onPressed: () => context.go(Routes.patients),
             ),
           ],
         ),

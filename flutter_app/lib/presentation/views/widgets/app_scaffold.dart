@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/theme.dart';
 import '../../../data/models/user_model.dart';
 import '../../../presentation/viewmodels/auth_viewmodel.dart';
 import './clinic_widgets.dart';
@@ -118,7 +119,7 @@ class _ClinicScaffoldState extends ConsumerState<ClinicScaffold> {
           RoleBadge(role: user.role),
           const SizedBox(width: 12),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.account_circle, size: 28),
+            icon: Icon(Icons.account_circle, size: 28, color: context.colorScheme.onSurface),
             tooltip: user.fullName,
             onSelected: (value) {
               if (value == 'logout') {
@@ -131,10 +132,10 @@ class _ClinicScaffoldState extends ConsumerState<ClinicScaffold> {
                 value: 'profile',
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.person,
                       size: 18,
-                      color: Color(0xFF6B7A8D),
+                      color: context.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 8),
                     Expanded(child: Text(user.fullName)),
@@ -145,10 +146,10 @@ class _ClinicScaffoldState extends ConsumerState<ClinicScaffold> {
                 value: 'role',
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.work_outline,
                       size: 18,
-                      color: Color(0xFF6B7A8D),
+                      color: context.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 8),
                     Text(
@@ -163,15 +164,15 @@ class _ClinicScaffoldState extends ConsumerState<ClinicScaffold> {
                 value: 'logout',
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.logout,
                       size: 18,
-                      color: Color(0xFFB3261E),
+                      color: context.colorScheme.error,
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Logout',
-                      style: TextStyle(color: Color(0xFFB3261E)),
+                      style: TextStyle(color: context.colorScheme.error),
                     ),
                   ],
                 ),
@@ -199,16 +200,16 @@ class _ClinicScaffoldState extends ConsumerState<ClinicScaffold> {
                   context.go(destinations[i].route);
                 },
                 labelType: NavigationRailLabelType.all,
-                backgroundColor: Colors.white,
+                backgroundColor: context.colorScheme.surface,
                 elevation: 1,
                 groupAlignment: -0.9,
                 destinations: destinations
                     .map(
                       (d) => NavigationRailDestination(
-                        icon: Icon(d.icon, color: const Color(0xFF9FB0C0)),
+                        icon: Icon(d.icon, color: context.colorScheme.onSurfaceVariant),
                         selectedIcon: Icon(
                           d.icon,
-                          color: const Color(0xFF0F7C7B),
+                          color: context.colorScheme.primary,
                         ),
                         label: Text(d.label),
                       ),
@@ -216,7 +217,7 @@ class _ClinicScaffoldState extends ConsumerState<ClinicScaffold> {
                     .toList(),
               ),
             ),
-            const VerticalDivider(width: 1),
+            VerticalDivider(width: 1, color: context.colorScheme.outlineVariant),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
@@ -243,7 +244,8 @@ class _ClinicScaffoldState extends ConsumerState<ClinicScaffold> {
               items: destinations
                   .map(
                     (d) => BottomNavigationBarItem(
-                      icon: Icon(d.icon),
+                      icon: Icon(d.icon, color: context.colorScheme.onSurfaceVariant),
+                      activeIcon: Icon(d.icon, color: context.colorScheme.primary),
                       label: d.label,
                     ),
                   )

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/theme.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/validators.dart';
 import '../../viewmodels/prescription_viewmodel.dart';
@@ -62,9 +64,11 @@ class _CreatePrescriptionScreenState
     for (final m in _medicines) {
       if (m.name.trim().isEmpty || m.dosage.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Fill in all medicine fields'),
-            backgroundColor: Color(0xFFB3261E),
+          SnackBar(
+            content: const Text('Fill in all medicine fields'),
+            backgroundColor: context.colorScheme.error,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
         );
         return;
@@ -98,17 +102,21 @@ class _CreatePrescriptionScreenState
     final ok = await vm.create(body);
     if (ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Prescription created successfully'),
-          backgroundColor: Color(0xFF0F7C7B),
+        SnackBar(
+          content: const Text('Prescription created successfully'),
+          backgroundColor: context.teal,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       );
       context.pop(true);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to create prescription'),
-          backgroundColor: Color(0xFFB3261E),
+        SnackBar(
+          content: const Text('Failed to create prescription'),
+          backgroundColor: context.colorScheme.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       );
     }
@@ -126,14 +134,18 @@ class _CreatePrescriptionScreenState
               child: TextFormField(
                 initialValue: m.name,
                 onChanged: (v) => m.name = v,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Medicine',
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 14,
                   ),
+                  labelStyle: TextStyle(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
                 ),
+                style: TextStyle(color: context.colorScheme.onSurface),
               ),
             ),
             const SizedBox(width: 8),
@@ -142,14 +154,18 @@ class _CreatePrescriptionScreenState
               child: TextFormField(
                 initialValue: m.dosage,
                 onChanged: (v) => m.dosage = v,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Dosage',
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 14,
                   ),
+                  labelStyle: TextStyle(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
                 ),
+                style: TextStyle(color: context.colorScheme.onSurface),
               ),
             ),
             const SizedBox(width: 8),
@@ -159,14 +175,18 @@ class _CreatePrescriptionScreenState
                 initialValue: '${m.durationDays}',
                 keyboardType: TextInputType.number,
                 onChanged: (v) => m.durationDays = int.tryParse(v) ?? 5,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Days',
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 14,
                   ),
+                  labelStyle: TextStyle(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
                 ),
+                style: TextStyle(color: context.colorScheme.onSurface),
               ),
             ),
             const SizedBox(width: 8),
@@ -175,19 +195,23 @@ class _CreatePrescriptionScreenState
               child: TextFormField(
                 initialValue: m.notes,
                 onChanged: (v) => m.notes = v,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Notes',
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 14,
                   ),
+                  labelStyle: TextStyle(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
                 ),
+                style: TextStyle(color: context.colorScheme.onSurface),
               ),
             ),
             const SizedBox(width: 8),
             IconButton(
-              icon: const Icon(Icons.remove_circle, color: Color(0xFFB3261E)),
+              icon: Icon(Icons.remove_circle, color: context.colorScheme.error),
               onPressed: _medicines.length > 1
                   ? () => _removeMedicine(index)
                   : null,
@@ -206,7 +230,7 @@ class _CreatePrescriptionScreenState
         title: const Text('Create Prescription'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: () => context.go(Routes.queue),
         ),
       ),
       body: Form(
@@ -216,10 +240,14 @@ class _CreatePrescriptionScreenState
           children: [
             TextFormField(
               controller: _bpCtrl,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Blood Pressure (e.g. 120/80)',
                 prefixIcon: Icon(Icons.monitor_heart_outlined),
+                labelStyle: TextStyle(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
               ),
+              style: TextStyle(color: context.colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             Row(
@@ -228,10 +256,14 @@ class _CreatePrescriptionScreenState
                   child: TextFormField(
                     controller: _weightCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Weight (kg)',
                       prefixIcon: Icon(Icons.line_weight),
+                      labelStyle: TextStyle(
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
                     ),
+                    style: TextStyle(color: context.colorScheme.onSurface),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -239,10 +271,14 @@ class _CreatePrescriptionScreenState
                   child: TextFormField(
                     controller: _tempCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Temp (°F)',
                       prefixIcon: Icon(Icons.thermostat_outlined),
+                      labelStyle: TextStyle(
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
                     ),
+                    style: TextStyle(color: context.colorScheme.onSurface),
                   ),
                 ),
               ],
@@ -251,15 +287,19 @@ class _CreatePrescriptionScreenState
             TextFormField(
               controller: _diagnosisCtrl,
               maxLines: 2,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Diagnosis',
                 prefixIcon: Icon(Icons.medical_information_outlined),
+                labelStyle: TextStyle(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
               ),
               validator: (v) => Validators.required(v, field: 'Diagnosis'),
+              style: TextStyle(color: context.colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             ListTile(
-              leading: const Icon(Icons.event, color: Color(0xFF0F7C7B)),
+              leading: Icon(Icons.event, color: context.teal),
               title: const Text('Follow-up Date'),
               subtitle: Text(
                 _followUp != null
@@ -299,7 +339,10 @@ class _CreatePrescriptionScreenState
               icon: Icons.medication,
             ),
             const SizedBox(height: 12),
-            ClinicOutlineButton(text: 'Cancel', onPressed: () => context.pop()),
+            ClinicOutlineButton(
+              text: 'Cancel',
+              onPressed: () => context.go(Routes.queue),
+            ),
           ],
         ),
       ),

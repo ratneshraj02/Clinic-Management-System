@@ -118,7 +118,7 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                     value: moneyDisplay(
                       double.tryParse(state.summary!.totalRevenue) ?? 0,
                     ),
-                    color: const Color(0xFF0F7C7B),
+                    color: context.teal,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -133,7 +133,7 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                   child: _SummaryChip(
                     label: 'Pending',
                     value: moneyDisplay(double.tryParse(state.summary!.pendingRevenue) ?? 0),
-                    color: const Color(0xFFF59E0B),
+                    color: context.amber,
                   ),
                 ),
               ],
@@ -152,27 +152,37 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                             subtitle: 'No bills found for the selected range.',
                           )
                         : ListView.builder(
-                            itemCount: state.bills.length,
-                            itemBuilder: (_, i) => _BillRow(bill: state.bills[i]),
+                            itemCount:
+                                state.bills.length + (state.message != null ? 1 : 0),
+                            itemBuilder: (_, i) {
+                              if (i == state.bills.length) {
+                                return Container(
+                                  padding: const EdgeInsets.all(12),
+                                  color: context.teal.withValues(alpha: 0.1),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.check_circle,
+                                        color: Color(0xFF0F7C7B),
+                                        size: 18,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          state.message!,
+                                          style: const TextStyle(
+                                              color: Color(0xFF0F7C7B),
+                                              fontSize: 13),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
+                              return _BillRow(bill: state.bills[i]);
+                            },
                           ),
           ),
-          if (state.message != null)
-            Container(
-              padding: const EdgeInsets.all(12),
-              color: const Color(0xFF0F7C7B).withValues(alpha: 0.1),
-              child: Row(
-                children: [
-                  const Icon(Icons.check_circle, color: Color(0xFF0F7C7B), size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      state.message!,
-                      style: const TextStyle(color: Color(0xFF0F7C7B), fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
       title: 'Bills & Revenue',
@@ -191,9 +201,9 @@ class _BillRow extends StatelessWidget {
     final appt = bill.appointment ?? const {};
     final patient = appt['patient'] as Map? ?? const {};
     final doctor = appt['doctor'] as Map? ?? const {};
-    return ClinicListTile(
+    return ClinicListCard(
       leading: CircleAvatar(
-        backgroundColor: const Color(0xFF6D28D9).withValues(alpha: 0.15),
+        backgroundColor: context.purple.withValues(alpha: 0.15),
         child: const Icon(Icons.receipt, color: Color(0xFF6D28D9)),
       ),
       title: Text(
@@ -215,17 +225,19 @@ class _BillRow extends StatelessWidget {
           ),
         ],
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            moneyDisplay(bill.totalAmount),
-            style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B2733)),
-          ),
-          const SizedBox(height: 4),
-          StatusPill(status: bill.paymentStatus),
-        ],
+      trailing: Expanded(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              moneyDisplay(bill.totalAmount),
+              style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B2733)),
+            ),
+            const SizedBox(height: 2),
+            StatusPill(status: bill.paymentStatus),
+          ],
+        ),
       ),
     );
   }
