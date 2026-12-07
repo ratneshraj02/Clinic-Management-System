@@ -27,7 +27,7 @@ class ClinicApp extends StatelessWidget {
         : Routes.login;
 
     return MaterialApp.router(
-      title: 'Clinic Management',
+      title: 'Clinic App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

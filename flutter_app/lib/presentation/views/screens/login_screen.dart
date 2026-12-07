@@ -122,7 +122,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Clinic Management',
+                                      'Clinic App',
                                       style: context.textTheme.titleLarge!
                                           .copyWith(
                                             fontWeight: FontWeight.w900,
